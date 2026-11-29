@@ -219,6 +219,7 @@ namespace SpeechApp
         {
             ClearHighlight();
             rtbTts.ReadOnly = false;
+            ResetTextBackground();
             lblActivity.Text = cancelled ? "Okuma durduruldu." : "Okuma tamamlandı.";
         }
 
@@ -239,10 +240,20 @@ namespace SpeechApp
             if (_highlightStart + _highlightLength <= rtbTts.TextLength)
             {
                 rtbTts.Select(_highlightStart, _highlightLength);
-                rtbTts.SelectionBackColor = rtbTts.BackColor;
+                // Not: ReadOnly iken BackColor gri olur; bu yüzden sabit "pencere" rengini kullanıyoruz.
+                rtbTts.SelectionBackColor = SystemColors.Window;
                 rtbTts.Select(rtbTts.TextLength, 0);
             }
             _highlightStart = -1;
+        }
+
+        /// <summary>Tüm metnin arka planını beyaza döndürür (kalmış vurguları temizler).</summary>
+        private void ResetTextBackground()
+        {
+            int caret = rtbTts.SelectionStart;
+            rtbTts.SelectAll();
+            rtbTts.SelectionBackColor = SystemColors.Window;
+            rtbTts.Select(caret, 0);
         }
 
         private void SetTtsState(string text, Color color)
