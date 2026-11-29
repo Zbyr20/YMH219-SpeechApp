@@ -80,6 +80,7 @@ Form hangi tanıma motorunun seçildiğini bilmez; `ISpeechToTextService` arayü
 - Türkçe **TTS sesi** (ör. "Microsoft Tolga") Windows'ta çoğunlukla yalnızca modern (OneCore) ses olarak gelir ve `System.Speech` listesinde görünmeyebilir; bu durumda listedeki diğer sesler kullanılır.
 - WinRT motorunda serbest dikte, Windows'un çevrimiçi konuşma hizmetini kullanır (internet gerekir).
 - Konuşma tanıma doğruluğu mikrofon kalitesine ve ortam gürültüsüne bağlıdır.
+- Windows 11'in yeni sürümlerinde eski SAPI masaüstü tanıyıcıları kaldırılmıştır; konuşma dil paketi yüklü değilse iki motor da dil listesi boş gelir ve uygulama bunu kırmızı uyarıyla bildirir (ekran görüntülerinde bu durum görülmektedir). Türkçe tanıma için **Ayarlar → Zaman ve dil → Konuşma** bölümünden Türkçe konuşma paketini yükleyin.
 
 ## Öğrenci
 
