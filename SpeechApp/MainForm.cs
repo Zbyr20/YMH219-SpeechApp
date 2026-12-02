@@ -127,10 +127,15 @@ namespace SpeechApp
             if (openFileDialog.ShowDialog(this) != DialogResult.OK) return;
             try
             {
+                // Eskiden: File.ReadAllText(..., Encoding.UTF8) → ANSI (Windows-1254) kaydedilmiş
+                // Türkçe dosyalarda ç/ğ/ı/ş/ü/ö/İ harfleri '�' oluyordu.
+                string encodingName;
+                string text = TextFileDecoder.ReadFile(openFileDialog.FileName, out encodingName);
                 rtbTts.ReadOnly = false;
-                rtbTts.Text = File.ReadAllText(openFileDialog.FileName, Encoding.UTF8);
+                rtbTts.Text = text;
+                lblActivity.Text = "Dosya açıldı (" + encodingName + "): " + Path.GetFileName(openFileDialog.FileName);
             }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SpeechServiceException)
             {
                 ShowError("Dosya okunamadı: " + ex.Message);
             }
@@ -208,6 +213,9 @@ namespace SpeechApp
                     btnPause.Text = "⏸ Duraklat";
                     break;
             }
+            // Okurken "Oku"ya tekrar basılırsa önceki okumanın gecikmeli SpeakCompleted olayı
+            // yeni okuma başladıktan sonra gelip metni düzenlenebilir yapıyor ve vurguyu siliyordu.
+            btnSpeak.Enabled = state == TtsState.Ready && cmbVoice.Items.Count > 0;
             btnPause.Enabled = state != TtsState.Ready;
             btnStopTts.Enabled = state != TtsState.Ready;
             cmbVoice.Enabled = state == TtsState.Ready;
