@@ -33,7 +33,7 @@ Ses ve metin arasında **çift yönlü dönüşüm** yapan Windows Forms uygulam
 **Text-to-Speech**
 - TextBox/RichTextBox içindeki metni okuma: **▶ Oku**, **⏸ Duraklat / ▶ Devam**, **■ Durdur**, **Temizle**.
 - Okunan kelime metin üzerinde **sarı ile vurgulanır** (`SpeakProgress` olayı).
-- `.txt` dosyasından metin yükleme.
+- `.txt` dosyasından metin yükleme — kodlama otomatik algılanır: UTF-8 (BOM'lu/BOM'suz), UTF-16, UTF-32 ve eski Not Defteri'nin **ANSI (Windows-1254)** biçimi. Böylece ç, ğ, ı, İ, ö, ş, ü harfleri bozulmaz. 2 MB'tan büyük ya da metin olmayan dosyalar anlaşılır bir mesajla reddedilir.
 
 **Speech-to-Text**
 - **🎤 Dinlemeyi Başlat / ■ Durdur / Temizle**.
@@ -64,10 +64,21 @@ ISpeechToTextService (interface)    → StartAsync, StopAsync, GetLanguages, IsL
  └── WindowsSpeechRecognitionService → Windows.Media.SpeechRecognition (WinRT), sürekli tanıma
 RecognitionResultInfo               → Time, Text, Confidence
 SpeechServiceException              → kullanıcıya gösterilecek hata mesajları
+TextFileDecoder (static)            → .txt okuma: BOM → katı UTF-8 → Windows-1254; boyut ve ikili dosya denetimi
 MainForm                            → arayüz; motorlarla yalnızca arayüz (interface) üzerinden konuşur
 ```
 
 Form hangi tanıma motorunun seçildiğini bilmez; `ISpeechToTextService` arayüzü üzerinden çalışır (**polimorfizm**). Yeni bir motor (ör. Azure Speech) eklemek için yalnızca bu arayüzü uygulayan bir sınıf yazmak yeterlidir.
+
+## Testler
+
+`SpeechApp.Tests` NuGet paketi kullanmayan küçük bir konsol projesidir. Uygulamanın Windows'a bağımlı olmayan dosyalarını (`TextFileDecoder`, `SpeechServiceException`) bağlantı olarak derler; bu yüzden Windows olmadan da çalışır.
+
+```
+dotnet run --project SpeechApp.Tests
+```
+
+Tüm testler geçerse çıkış kodu `0`'dır (`19 passed, 0 failed`).
 
 ## Ekran Görüntüleri
 
